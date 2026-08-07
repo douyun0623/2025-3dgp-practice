@@ -51,7 +51,7 @@ private:
 	std::unique_ptr<CViewport> m_pViewport{};
 	//뷰포트의 가로 길이와 세로 길이의 비율(종횡비: Aspect ratio)
 	// constepr로 만들어 float(FRAMEBUFFER_WIDTH)이렇게 하지 않아도 된다. 
-	float m_fAspectRatio = FRAMEBUFFER_WIDTH / FRAMEBUFFER_HEIGHT;
+	float m_fAspectRatio = static_cast<float>(FRAMEBUFFER_WIDTH) / FRAMEBUFFER_HEIGHT;
 public:
 	//카메라 변환, 투영 변환, 화면 변환을 수행한다.
 	CPoint3D CameraTransform(CPoint3D& f3World);
