@@ -13,12 +13,12 @@ C++와 Win32 API, DirectX 12를 이용해 3D 게임 프로그래밍의 기초 �
 | 프로젝트 | 학습 내용 |
 | --- | --- |
 | [`LabProject00`](./LabProjects/LabProject00/) | Win32 애플리케이션 기본 구조와 메시지 루프 |
-| [`LabProject01`](./LabProjects/LabProject01/) | 고정된 640×480 클라이언트 영역을 갖는 윈도우 생성 |
+| [`LabProject01`](./LabProjects/LabProject01/) | 640×480 클라이언트 영역을 목표로 한 윈도우 생성 |
 | [`LabProject02`](./LabProjects/LabProject02/) | DirectX 12 장치, 스왑 체인, 명령 큐와 리스트, RTV/DSV, 펜스 초기화 |
 | [`LabProject02-1`](./LabProjects/LabProject02-1/) | 직접 만든 메시·게임 오브젝트·카메라를 이용한 3D 좌표 변환 실습 |
 | [`LabProject03`](./LabProjects/LabProject03/) | 프레임 타이머와 FPS 표시를 포함한 연속 렌더링 루프 |
 | [`LabProject04`](./LabProjects/LabProject04/) | 창 모드와 전체 화면 스왑 체인 상태 전환 |
-| [`LabProject05`](./LabProjects/LabProject05/) | 씬 연결과 후면 버퍼별 펜스 값을 이용한 프레임 동기화 확장 |
+| [`LabProject05`](./LabProjects/LabProject05/) | 씬 연결과 후면 버퍼별 펜스 동기화 확장 시도(현재 스냅샷은 미완성) |
 
 ## DirectX 12 프레임워크
 
@@ -60,7 +60,7 @@ C++와 Win32 API, DirectX 12를 이용해 3D 게임 프로그래밍의 기초 �
 
 ### 프레임 동기화 확장
 
-`LabProject05`에서는 하나의 펜스 값 대신 각 후면 버퍼에 대응하는 펜스 값을 저장하는 구조와 `MoveToNextFrame()` 흐름을 추가했습니다. 씬 객체를 프레임워크에 연결하는 코드도 작성 중인 단계입니다.
+`LabProject05`에는 후면 버퍼별 펜스 값 배열과 `MoveToNextFrame()` 선언이 추가되어 있지만, 현재 스냅샷에는 함수 구현과 씬 소스가 누락되어 있습니다. 따라서 이 단계는 완성된 기능이 아니라 확장 중인 코드로 구분합니다.
 
 ## 주요 코드
 
@@ -92,8 +92,20 @@ C++와 Win32 API, DirectX 12를 이용해 3D 게임 프로그래밍의 기초 �
 
 ## 현재 상태
 
-README는 저장소의 소스 코드와 프로젝트 설정을 기준으로 작성했습니다. 아직 모든 프로젝트를 새 환경에서 일괄 빌드·실행 검증한 상태는 아닙니다.
+2026-08-08에 Visual Studio 2022 Community 17.14의 MSBuild와 `Debug|x64` 구성으로 각 프로젝트를 개별 재빌드하고 전체 솔루션도 별도로 재빌드했습니다.
 
-특히 `LabProject05`는 `GameFramework.h`에서 `Scene.h`를 참조하지만 현재 저장소에는 해당 파일이 확인되지 않아, 실행 검증 과정에서 누락 파일 또는 프로젝트 구성을 먼저 점검해야 합니다.
+| 프로젝트 | 빌드 | 실행 | 확인 결과 |
+| --- | --- | --- | --- |
+| `LabProject00` | **Build Passed** | **Runtime Not Tested** | 개별 빌드 성공 |
+| `LabProject01` | **Build Passed** | **Runtime Not Tested** | 개별 빌드 성공, 640×480 클라이언트 영역은 실측하지 못함 |
+| `LabProject02` | **Build Passed** | **Runtime Not Tested** | 개별 빌드 성공, Debug Layer 출력 미확인 |
+| `LabProject02-1` | **Build Passed** | **Runtime Not Tested** | 개별 빌드 성공, 좌표 계산 수정은 별도 PR #2로 분리 |
+| `LabProject03` | **Build Passed** | **Runtime Not Tested** | 개별 빌드 성공, FPS 제목 표시는 실행 미확인 |
+| `LabProject04` | **Build Passed** | **Runtime Not Tested** | 개별 빌드 성공, 전체 화면 전환은 실행 미확인 |
+| `LabProject05` | **Build Failed** | **Runtime Not Tested** | 최초 오류: `C1083`, `Scene.h` 누락 |
+
+전체 솔루션 재빌드는 `LabProject05`의 동일한 `C1083` 오류로 실패했습니다. 실행 자동화 도구가 Windows 제어 프로세스를 시작하지 못해 실제 실행, 화면 캡처, DirectX 12 Debug Layer 출력 확인은 수행하지 않았습니다. 실행하지 않은 기능은 성공으로 표시하지 않았습니다.
+
+상세 환경, 명령, 오류와 남은 문제는 [`docs/BUILD_VALIDATION.md`](./docs/BUILD_VALIDATION.md)에 기록했습니다. 확인된 `LabProject02-1` 계산 오류 두 건은 문서 PR과 분리한 [코드 수정 PR #2](https://github.com/douyun0623/2025-3dgp-practice/pull/2)에서 다룹니다.
 
 이 저장소는 3D 게임 프로그래밍 수업의 단계별 실습 코드를 보관하기 위한 저장소입니다.
