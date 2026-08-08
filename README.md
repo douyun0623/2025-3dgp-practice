@@ -18,7 +18,7 @@ C++와 Win32 API, DirectX 12를 이용해 3D 게임 프로그래밍의 기초 �
 | [`LabProject02-1`](./LabProjects/LabProject02-1/) | 직접 만든 메시·게임 오브젝트·카메라를 이용한 3D 좌표 변환 실습 |
 | [`LabProject03`](./LabProjects/LabProject03/) | 프레임 타이머와 FPS 표시를 포함한 연속 렌더링 루프 |
 | [`LabProject04`](./LabProjects/LabProject04/) | 창 모드와 전체 화면 스왑 체인 상태 전환 |
-| [`LabProject05`](./LabProjects/LabProject05/) | 씬 연결과 후면 버퍼별 펜스 동기화 확장 시도(현재 스냅샷은 미완성) |
+| [`LabProject05`](./LabProjects/LabProject05/) | 씬 기반 삼각형 렌더링과 후면 버퍼별 펜스 동기화(코드 수정 PR #2) |
 
 ## DirectX 12 프레임워크
 
@@ -60,7 +60,7 @@ C++와 Win32 API, DirectX 12를 이용해 3D 게임 프로그래밍의 기초 �
 
 ### 프레임 동기화 확장
 
-`LabProject05`에는 후면 버퍼별 펜스 값 배열과 `MoveToNextFrame()` 선언이 추가되어 있지만, 현재 스냅샷에는 함수 구현과 씬 소스가 누락되어 있습니다. 따라서 이 단계는 완성된 기능이 아니라 확장 중인 코드로 구분합니다.
+`main`의 `LabProject05`에는 Scene·셰이더 소스와 `MoveToNextFrame()` 구현이 누락되어 있었습니다. 코드 수정 PR #2에서는 같은 강의 계보의 공개 완성본을 교차 확인해 누락 파일을 복구하고, 씬 생성·렌더링·해제와 후면 버퍼별 펜스 값을 연결했습니다. 이 변경은 `Debug|x64` 빌드로 확인했으며 실제 삼각형 출력과 프레임 동기화 동작은 아직 실행 검증하지 않았습니다.
 
 ## 주요 코드
 
@@ -73,6 +73,7 @@ C++와 Win32 API, DirectX 12를 이용해 3D 게임 프로그래밍의 기초 �
 | `LabProject02-1/GraphicsPipeline.*` | 월드 좌표에서 화면 좌표까지의 변환 연결 |
 | `LabProject02-1/Scene.*` | 게임 오브젝트 생성, 업데이트, 렌더링 |
 | `LabProject03/Timer.*` | 프레임 시간과 FPS 계산 |
+| `LabProject05/Scene.*`, `Shaders.hlsl` | 루트 시그니처·PSO 생성과 `SV_VertexID` 삼각형 렌더링(코드 수정 PR #2) |
 
 ## 실행 환경
 
@@ -92,20 +93,20 @@ C++와 Win32 API, DirectX 12를 이용해 3D 게임 프로그래밍의 기초 �
 
 ## 현재 상태
 
-2026-08-08에 Visual Studio 2022 Community 17.14의 MSBuild와 `Debug|x64` 구성으로 각 프로젝트를 개별 재빌드하고 전체 솔루션도 별도로 재빌드했습니다.
+2026-08-08에 Visual Studio 2022 Community 17.14의 MSBuild와 `Debug|x64` 구성으로 검증했습니다. `main` 기준에서는 `LabProject05`가 누락된 `Scene.h` 때문에 실패했으며, 별도 코드 브랜치 `agent/validate-3dgp-build`(`5985df3`)에서 최소 복구한 뒤 각 프로젝트를 개별 재빌드하고 전체 솔루션도 별도로 재빌드했습니다.
 
 | 프로젝트 | 빌드 | 실행 | 확인 결과 |
 | --- | --- | --- | --- |
-| `LabProject00` | **Build Passed** | **Runtime Not Tested** | 개별 빌드 성공 |
-| `LabProject01` | **Build Passed** | **Runtime Not Tested** | 개별 빌드 성공, 640×480 클라이언트 영역은 실측하지 못함 |
-| `LabProject02` | **Build Passed** | **Runtime Not Tested** | 개별 빌드 성공, Debug Layer 출력 미확인 |
-| `LabProject02-1` | **Build Passed** | **Runtime Not Tested** | 개별 빌드 성공, 좌표 계산 수정은 별도 PR #2로 분리 |
-| `LabProject03` | **Build Passed** | **Runtime Not Tested** | 개별 빌드 성공, FPS 제목 표시는 실행 미확인 |
-| `LabProject04` | **Build Passed** | **Runtime Not Tested** | 개별 빌드 성공, 전체 화면 전환은 실행 미확인 |
-| `LabProject05` | **Build Failed** | **Runtime Not Tested** | 최초 오류: `C1083`, `Scene.h` 누락 |
+| `LabProject00` | **Build Passed** | **Runtime Not Tested** | 검증 브랜치 개별 빌드 성공 |
+| `LabProject01` | **Build Passed** | **Runtime Not Tested** | 검증 브랜치 개별 빌드 성공, 640×480 클라이언트 영역은 실측하지 못함 |
+| `LabProject02` | **Build Passed** | **Runtime Not Tested** | 검증 브랜치 개별 빌드 성공, Debug Layer 출력 미확인 |
+| `LabProject02-1` | **Build Passed** | **Runtime Not Tested** | 검증 브랜치 개별 빌드 성공, 좌표 계산 수정은 PR #2로 분리 |
+| `LabProject03` | **Build Passed** | **Runtime Not Tested** | 검증 브랜치 개별 빌드 성공, FPS 제목 표시는 실행 미확인 |
+| `LabProject04` | **Build Passed** | **Runtime Not Tested** | 검증 브랜치 개별 빌드 성공, 전체 화면 전환은 실행 미확인 |
+| `LabProject05` | **Build Passed** | **Runtime Not Tested** | `main`의 최초 오류 `C1083` 확인 후 PR #2에서 Scene·셰이더·펜스 연결을 복구해 실행 파일 생성 |
 
-전체 솔루션 재빌드는 `LabProject05`의 동일한 `C1083` 오류로 실패했습니다. 실행 자동화 도구가 Windows 제어 프로세스를 시작하지 못해 실제 실행, 화면 캡처, DirectX 12 Debug Layer 출력 확인은 수행하지 않았습니다. 실행하지 않은 기능은 성공으로 표시하지 않았습니다.
+검증 브랜치에서는 전체 솔루션 재빌드도 성공했습니다. 실행 자동화 도구가 Windows 제어 프로세스를 시작하지 못해 실제 실행, 화면 캡처, DirectX 12 Debug Layer 출력 확인은 수행하지 않았습니다. 실행하지 않은 기능은 성공으로 표시하지 않았고, 검증되지 않은 대표 이미지는 추가하지 않았습니다.
 
-상세 환경, 명령, 오류와 남은 문제는 [`docs/BUILD_VALIDATION.md`](./docs/BUILD_VALIDATION.md)에 기록했습니다. 확인된 `LabProject02-1` 계산 오류 두 건은 문서 PR과 분리한 [코드 수정 PR #2](https://github.com/douyun0623/2025-3dgp-practice/pull/2)에서 다룹니다.
+상세 환경, 명령, 오류와 남은 문제는 [`docs/BUILD_VALIDATION.md`](./docs/BUILD_VALIDATION.md)에 기록했습니다. 확인된 `LabProject02-1` 계산 오류 두 건과 `LabProject05` 최소 복구는 [코드 수정 PR #2](https://github.com/douyun0623/2025-3dgp-practice/pull/2)에 분리했습니다.
 
 이 저장소는 3D 게임 프로그래밍 수업의 단계별 실습 코드를 보관하기 위한 저장소입니다.
