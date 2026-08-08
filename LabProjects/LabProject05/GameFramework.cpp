@@ -10,7 +10,11 @@ CGameFramework::CGameFramework()
 	m_pd3dCommandQueue = NULL;
 	m_pd3dPipelineState = NULL;
 	m_pd3dCommandList = NULL;
-	for (int i = 0; i < m_nSwapChainBuffers; i++) m_ppd3dRenderTargetBuffers[i] = NULL;
+	for (int i = 0; i < m_nSwapChainBuffers; i++)
+	{
+		m_ppd3dRenderTargetBuffers[i] = NULL;
+		m_nFenceValues[i] = 0;
+	}
 	m_pScene = NULL;
 	m_d3dViewport = { 0, 0, FRAME_BUFFER_WIDTH, FRAME_BUFFER_HEIGHT, 0.0f, 1.0f };
 	m_d3dScissorRect = { 0, 0, FRAME_BUFFER_WIDTH, FRAME_BUFFER_HEIGHT };
@@ -167,7 +171,7 @@ void CGameFramework::CreateDirect3DDevice()
 
 	hResult = m_pd3dDevice->CreateFence(0, D3D12_FENCE_FLAG_NONE, __uuidof(ID3D12Fence),
 		(void**)&m_pd3dFence);
-	m_nFenceValue = 0;
+	for (int i = 0; i < m_nSwapChainBuffers; i++) m_nFenceValues[i] = 0;
 	//펜스를 생성하고 펜스 값을 0으로 설정한다.
 
 	m_hFenceEvent = ::CreateEvent(NULL, FALSE, FALSE, NULL);
@@ -343,9 +347,15 @@ void CGameFramework::CreateDepthStencilView()
 // 같이 정의한다.
 void CGameFramework::BuildObjects()
 {
+	m_pScene = new CScene();
+	if (m_pScene) m_pScene->BuildObjects(m_pd3dDevice);
+	m_GameTimer.Reset();
 }
 void CGameFramework::ReleaseObjects()
 {
+	if (m_pScene) m_pScene->ReleaseObjects();
+	if (m_pScene) delete m_pScene;
+	m_pScene = NULL;
 }
 void CGameFramework::OnProcessingMouseMessage(HWND hWnd, UINT nMessageID, WPARAM wParam,
 	LPARAM lParam)
@@ -452,16 +462,14 @@ void CGameFramework::ProcessInput()
 }
 void CGameFramework::AnimateObjects()
 {
+	if (m_pScene) m_pScene->AnimateObjects(m_GameTimer.GetTimeElapsed());
 }
 
 // WaitForGpuComplete() 함수를 다음과 같이 정의한다.
 // CPU가 GPU의 작업이 끝날 때까지 기다리는 함수입니다.
 void CGameFramework::WaitForGpuComplete()
 {
-	m_nFenceValue++;	// CPU가 명령을 보낼 때마다 1씩 증가
-	//CPU 펜스의 값을 증가한다.
-
-	const UINT64 nFence = m_nFenceValue;	// 이 값은 GPU가 완료해야 할 목표값이 됩니다.
+	const UINT64 nFence = ++m_nFenceValues[m_nSwapChainBufferIndex];
 	HRESULT hResult = m_pd3dCommandQueue->Signal(m_pd3dFence, nFence);	// 명령 큐에 펜스를 설정하라(Signal) 는 명령을 추가합니다.
 	// GPU는 앞선 모든 명령을 완료한 후에 이 펜스를 nFence로 설정합니
 	// GPU가 펜스의 값을 설정하는 명령을 명령 큐에 추가한다.
@@ -474,6 +482,18 @@ void CGameFramework::WaitForGpuComplete()
 		::WaitForSingleObject(m_hFenceEvent, INFINITE);
 		// 위에서 설정한 이벤트가 Signal 상태가 될 때까지 무한 대기(INFINITE) 합니다.
 		// 즉, GPU가 작업을 마칠 때까지 CPU가 여기서 멈춰서 기다립니다.
+	}
+}
+
+void CGameFramework::MoveToNextFrame()
+{
+	m_nSwapChainBufferIndex = m_pdxgiSwapChain->GetCurrentBackBufferIndex();
+	const UINT64 nFence = ++m_nFenceValues[m_nSwapChainBufferIndex];
+	HRESULT hResult = m_pd3dCommandQueue->Signal(m_pd3dFence, nFence);
+	if (m_pd3dFence->GetCompletedValue() < nFence)
+	{
+		hResult = m_pd3dFence->SetEventOnCompletion(nFence, m_hFenceEvent);
+		::WaitForSingleObject(m_hFenceEvent, INFINITE);
 	}
 }
 
@@ -537,7 +557,7 @@ void CGameFramework::FrameAdvance()
 	m_pd3dCommandList->OMSetRenderTargets(1, &d3dRtvCPUDescriptorHandle, TRUE,
 		&d3dDsvCPUDescriptorHandle);
 	//렌더 타겟 뷰(서술자)와 깊이-스텐실 뷰(서술자)를 출력-병합 단계(OM)에 연결한다.
-	//렌더링 코드는 여기에 추가될 것이다.
+	if (m_pScene) m_pScene->Render(m_pd3dCommandList);
 
 	d3dResourceBarrier.Transition.StateBefore = D3D12_RESOURCE_STATE_RENDER_TARGET;
 	d3dResourceBarrier.Transition.StateAfter = D3D12_RESOURCE_STATE_PRESENT;
@@ -566,7 +586,7 @@ void CGameFramework::FrameAdvance()
 	/*스왑체인을 프리젠트한다. 프리젠트를 하면 현재 렌더 타겟(후면버퍼)의 내용이 전면버퍼로 옮겨지고 렌더 타겟 인
 	덱스가 바뀔 것이다.*/
 
-	m_nSwapChainBufferIndex = m_pdxgiSwapChain->GetCurrentBackBufferIndex();
+	MoveToNextFrame();
 	// 다음에 쓸 후면 버퍼의 인덱스를 알려주는 코드 ( 현재 그릴 차례가 된 후면 버퍼의 인덱스 )
 
 	/*현재의 프레임 레이트를 문자열로 가져와서 주 윈도우의 타이틀로 출력한다. m_pszBuffer 문자열이
