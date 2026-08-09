@@ -91,22 +91,10 @@ C++와 Win32 API, DirectX 12를 이용해 3D 게임 프로그래밍의 기초 �
 
 솔루션을 연 뒤 실행할 프로젝트를 시작 프로젝트로 지정하고 `x64 Debug` 구성으로 빌드합니다.
 
-## 현재 상태
+## 빌드 검증
 
-2026-08-08에 Visual Studio 2022 Community 17.14의 MSBuild와 `Debug|x64` 구성으로 검증했습니다. `main` 기준에서는 `LabProject05`가 누락된 `Scene.h` 때문에 실패했으며, 별도 코드 브랜치 `agent/validate-3dgp-build`(`5985df3`)에서 최소 복구한 뒤 각 프로젝트를 개별 재빌드하고 전체 솔루션도 별도로 재빌드했습니다.
+Visual Studio 2022의 `Debug|x64` 구성에서 `LabProject00`부터 `LabProject05`까지 개별 빌드와 전체 솔루션 빌드를 확인했습니다. `LabProject02-1`의 계산 오류와 `LabProject05`의 누락 소스는 [코드 수정 PR #2](https://github.com/douyun0623/2025-3dgp-practice/pull/2)에서 분리해 수정했습니다.
 
-| 프로젝트 | 빌드 | 실행 | 확인 결과 |
-| --- | --- | --- | --- |
-| `LabProject00` | **Build Passed** | **Runtime Not Tested** | 검증 브랜치 개별 빌드 성공 |
-| `LabProject01` | **Build Passed** | **Runtime Not Tested** | 검증 브랜치 개별 빌드 성공, 640×480 클라이언트 영역은 실측하지 못함 |
-| `LabProject02` | **Build Passed** | **Runtime Not Tested** | 검증 브랜치 개별 빌드 성공, Debug Layer 출력 미확인 |
-| `LabProject02-1` | **Build Passed** | **Runtime Not Tested** | 검증 브랜치 개별 빌드 성공, 좌표 계산 수정은 PR #2로 분리 |
-| `LabProject03` | **Build Passed** | **Runtime Not Tested** | 검증 브랜치 개별 빌드 성공, FPS 제목 표시는 실행 미확인 |
-| `LabProject04` | **Build Passed** | **Runtime Not Tested** | 검증 브랜치 개별 빌드 성공, 전체 화면 전환은 실행 미확인 |
-| `LabProject05` | **Build Passed** | **Runtime Not Tested** | `main`의 최초 오류 `C1083` 확인 후 PR #2에서 Scene·셰이더·펜스 연결을 복구해 실행 파일 생성 |
+실제 실행과 DirectX 12 Debug Layer 출력은 아직 검증하지 않았으므로 모든 프로젝트의 실행 상태는 **Runtime Not Tested**입니다.
 
-검증 브랜치에서는 전체 솔루션 재빌드도 성공했습니다. 실행 자동화 도구가 Windows 제어 프로세스를 시작하지 못해 실제 실행, 화면 캡처, DirectX 12 Debug Layer 출력 확인은 수행하지 않았습니다. 실행하지 않은 기능은 성공으로 표시하지 않았고, 검증되지 않은 대표 이미지는 추가하지 않았습니다.
-
-상세 환경, 명령, 오류와 남은 문제는 [`docs/BUILD_VALIDATION.md`](./docs/BUILD_VALIDATION.md)에 기록했습니다. 확인된 `LabProject02-1` 계산 오류 두 건과 `LabProject05` 최소 복구는 [코드 수정 PR #2](https://github.com/douyun0623/2025-3dgp-practice/pull/2)에 분리했습니다.
-
-이 저장소는 3D 게임 프로그래밍 수업의 단계별 실습 코드를 보관하기 위한 저장소입니다.
+사용한 명령과 프로젝트별 결과는 [빌드 검증 문서](./docs/BUILD_VALIDATION.md)에서 확인할 수 있습니다.
